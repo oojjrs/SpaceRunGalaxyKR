@@ -78,7 +78,7 @@ def build(game):
                 release.writestr("Deltas/" + name + ".delta", data)
             release.writestr("manifest.json", json.dumps(manifest, indent=2).replace("\n", "\r\n"))
             for name in package.namelist():
-                if name.startswith("Licenses/") or name in ("Install.cmd", "Restore.cmd", "KoreanPatch.ps1"):
+                if name.startswith("Licenses/") or name in ("Install.cmd", "Restore.cmd", "KoreanPatch.ps1", "Start-KoreanPatch.ps1"):
                     release.writestr(name, package.read(name))
         (folder / reference.name).replace(output)
     print(output)

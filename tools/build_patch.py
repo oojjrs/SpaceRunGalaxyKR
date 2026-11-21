@@ -316,11 +316,17 @@ def build(sequel):
             package.writestr("manifest.json", json.dumps(manifest, indent=2).replace("\n", "\r\n"))
             for license_file in sorted(FONT_DIR.glob("*-OFL.txt")):
                 package.write(license_file, "Licenses/" + license_file.name)
-            installer = (PROJECT / "tools/KoreanPatch.ps1").read_text("utf-8-sig")
-            package.writestr("KoreanPatch.ps1", installer.replace("\n", "\r\n").encode("utf-8-sig"))
+            for script in ("KoreanPatch.ps1", "Start-KoreanPatch.ps1"):
+                content = (PROJECT / "tools" / script).read_text("utf-8-sig")
+                package.writestr(script, content.replace("\n", "\r\n").encode("utf-8-sig"))
             for action in ("Install", "Restore"):
                 switch = " -Restore" if action == "Restore" else ""
-                launcher = f'@echo off\r\nchcp 65001 >nul\r\npowershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0KoreanPatch.ps1"{switch} %*\r\nset "patchExit=%ERRORLEVEL%"\r\necho 창을 닫으려면 아무 키나 누르세요.\r\npause >nul\r\nexit /b %patchExit%\r\n'
+                launcher = (
+                    "@echo off\r\nsetlocal DisableDelayedExpansion\r\nchcp 65001 >nul\r\n"
+                    '"%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -NoProfile -ExecutionPolicy Bypass '
+                    f'-File "%~dp0Start-KoreanPatch.ps1"{switch} %*\r\n'
+                    "exit /b %ERRORLEVEL%\r\n"
+                )
                 package.writestr(action + ".cmd", launcher)
         target = PROJECT / archive.name
         archive.replace(target)
